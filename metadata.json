@@ -1,0 +1,6 @@
+{
+  "name": "WonderStride 3D",
+  "description": "A vibrant 3D Mario-style side-scrolling adventure platformer across five fantasy worlds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
