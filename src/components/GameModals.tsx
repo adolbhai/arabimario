@@ -18,11 +18,11 @@ export function PauseModal({ hud, onResume, onRestart, onOpenSettings, onMainMen
       aria-label="Game Paused"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 pointer-events-auto"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-slate-900 border-2 border-slate-700 p-6 shadow-2xl text-center">
+      <div className="w-full max-w-sm rounded-2xl bg-slate-900 border-2 border-slate-700 p-5 sm:p-6 shadow-2xl text-center max-h-[92vh] overflow-y-auto">
         <p className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">
           World {hud.levelIndex + 1} · {hud.levelName}
         </p>
-        <h2 className="font-display font-bold text-3xl text-white mb-5">Paused</h2>
+        <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mb-4">Paused</h2>
 
         <div className="grid grid-cols-2 gap-3 mb-5 bg-slate-950/70 rounded-xl p-3 border border-slate-800 font-mono-num">
           <div>
@@ -92,14 +92,14 @@ export function VictoryModal({ hud, onNextLevel, onReplay, onMainMenu }: Victory
       aria-label="Level Complete"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 pointer-events-auto"
     >
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 border-2 border-amber-400/70 p-6 shadow-2xl text-center">
-        <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center">
-          <Trophy className="w-8 h-8 text-amber-300" aria-hidden="true" />
+      <div className="w-full max-w-md rounded-2xl bg-slate-900 border-2 border-amber-400/70 p-5 sm:p-6 shadow-2xl text-center max-h-[92vh] overflow-y-auto">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2.5 rounded-2xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center">
+          <Trophy className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300" aria-hidden="true" />
         </div>
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1">
           World {hud.levelIndex + 1} Cleared
         </p>
-        <h2 className="font-display font-bold text-3xl text-white mb-5">{hud.levelName} Complete!</h2>
+        <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mb-4">{hud.levelName} Complete!</h2>
 
         <div className="grid grid-cols-3 gap-2.5 mb-6 bg-slate-950/80 rounded-xl p-3.5 border border-slate-800 font-mono-num">
           <div>
@@ -178,11 +178,11 @@ export function GameOverModal({ hud, onRetry, onMainMenu }: GameOverModalProps) 
       aria-label="Game Over"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 pointer-events-auto"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-slate-900 border-2 border-rose-500/60 p-6 shadow-2xl text-center">
+      <div className="w-full max-w-sm rounded-2xl bg-slate-900 border-2 border-rose-500/60 p-5 sm:p-6 shadow-2xl text-center max-h-[92vh] overflow-y-auto">
         <p className="text-xs font-semibold uppercase tracking-wider text-rose-400 mb-1">
           {hud.defeatReason || 'Adventure Paused'}
         </p>
-        <h2 className="font-display font-bold text-3xl text-white mb-5">Game Over</h2>
+        <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mb-4">Game Over</h2>
 
         <div className="grid grid-cols-3 gap-2 mb-6 bg-slate-950/80 rounded-xl p-3 border border-slate-800 font-mono-num">
           <div>

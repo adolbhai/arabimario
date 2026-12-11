@@ -81,6 +81,7 @@ export class GameEngine {
   private camY = 3.2;
 
   private keysHeld = new Set<string>();
+  private touchInput = { left: false, right: false, jump: false };
   private prevJumpHeld = false;
 
   private onHudUpdate: (hud: HudSnapshot) => void;
@@ -338,8 +339,16 @@ export class GameEngine {
     this.setScreenState('playing');
   }
 
+  public setTouchButton(btn: 'left' | 'right' | 'jump', pressed: boolean) {
+    this.sound.unlock();
+    this.touchInput[btn] = pressed;
+  }
+
   private clearInputs = () => {
     this.keysHeld.clear();
+    this.touchInput.left = false;
+    this.touchInput.right = false;
+    this.touchInput.jump = false;
     this.prevJumpHeld = false;
   };
 
@@ -504,12 +513,13 @@ export class GameEngine {
   }
 
   private updateGameplay(dt: number) {
-    const left = this.keysHeld.has('ArrowLeft') || this.keysHeld.has('KeyA');
-    const right = this.keysHeld.has('ArrowRight') || this.keysHeld.has('KeyD');
+    const left = this.keysHeld.has('ArrowLeft') || this.keysHeld.has('KeyA') || this.touchInput.left;
+    const right = this.keysHeld.has('ArrowRight') || this.keysHeld.has('KeyD') || this.touchInput.right;
     const jumpHeld =
       this.keysHeld.has('Space') ||
       this.keysHeld.has('ArrowUp') ||
-      this.keysHeld.has('KeyW');
+      this.keysHeld.has('KeyW') ||
+      this.touchInput.jump;
 
     const input: InputState = {
       left,
@@ -622,9 +632,10 @@ export class GameEngine {
       dt,
     });
 
-    // Smooth PC widescreen side-follow camera with directional lookahead
-    const lookAheadX = this.physics.facing * 2.1;
-    const targetCamX = Math.max(1.5, this.physics.x + lookAheadX);
+    // Smooth landscape-first side-follow camera with graceful narrow/portrait fallback
+    const isNarrow = this.camera.aspect < 1.0;
+    const lookAheadX = this.physics.facing * (isNarrow ? 0.9 : 2.1);
+    const targetCamX = Math.max(isNarrow ? 2.2 : 1.5, this.physics.x + lookAheadX);
     const targetCamY = Math.max(3.0, this.physics.y + 3.05);
     this.camX = THREE.MathUtils.damp(this.camX, targetCamX, 6.5, dt);
     this.camY = THREE.MathUtils.damp(this.camY, targetCamY, 5.2, dt);
@@ -632,10 +643,10 @@ export class GameEngine {
     const shakeAmt = this.trauma * this.trauma * 0.35;
     const shakeX = (Math.random() - 0.5) * shakeAmt;
     const shakeY = (Math.random() - 0.5) * shakeAmt;
-    const camZ = 13.4;
+    const camZ = isNarrow ? 15.8 : 13.4;
 
     this.camera.position.set(this.camX + shakeX, this.camY + shakeY, camZ);
-    this.camera.lookAt(this.camX + 0.4, this.camY - 1.15, 0);
+    this.camera.lookAt(this.camX + (isNarrow ? 0.15 : 0.4), this.camY - 1.15, 0);
 
     // Move keyLight shadow frustum along with player so shadows stay crisp across whole level
     this.keyLight.position.set(this.camX + 10, 18, 12);

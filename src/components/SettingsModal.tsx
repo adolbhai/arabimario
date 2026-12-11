@@ -1,5 +1,5 @@
 import { Trash2, Volume2, X } from 'lucide-react';
-import { GameSettings, GraphicsQuality } from '../game/types';
+import { GameSettings, GraphicsQuality, TouchControlsMode } from '../game/types';
 
 interface SettingsModalProps {
   settings: GameSettings;
@@ -14,11 +14,11 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
       role="dialog"
       aria-modal="true"
       aria-label="Settings"
-      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 pointer-events-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 pointer-events-auto"
     >
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 border-2 border-slate-700 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-          <h2 className="font-display font-bold text-2xl text-white">Settings</h2>
+      <div className="w-full max-w-md rounded-2xl bg-slate-900 border-2 border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 shrink-0">
+          <h2 className="font-display font-bold text-xl sm:text-2xl text-white">Settings</h2>
           <button
             type="button"
             aria-label="Close Settings"
@@ -29,7 +29,7 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
           </button>
         </div>
 
-        <div className="p-6 flex flex-col gap-5">
+        <div className="p-5 overflow-y-auto flex flex-col gap-4">
           {/* Music Volume */}
           <div>
             <div className="flex items-center justify-between text-sm font-semibold mb-1.5">
@@ -71,7 +71,7 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
 
           {/* Graphics Quality */}
           <div>
-            <p className="text-sm font-semibold text-slate-200 mb-2">Graphics Quality (PC)</p>
+            <p className="text-sm font-semibold text-slate-200 mb-1.5">Graphics Quality (PC &amp; Mobile)</p>
             <div className="grid grid-cols-4 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
               {(['auto', 'low', 'medium', 'high'] as GraphicsQuality[]).map((q) => (
                 <button
@@ -85,6 +85,31 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
                   }`}
                 >
                   {q}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* On-Screen Touch Controls */}
+          <div>
+            <p className="text-sm font-semibold text-slate-200 mb-1.5">On-Screen Touch Controls</p>
+            <div className="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              {([
+                { id: 'auto', label: 'Auto' },
+                { id: 'on', label: 'Always On' },
+                { id: 'off', label: 'Off (PC)' },
+              ] as { id: TouchControlsMode; label: string }[]).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChange({ ...settings, touchControls: opt.id })}
+                  className={`py-2 px-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                    settings.touchControls === opt.id
+                      ? 'bg-sky-400 text-slate-950'
+                      : 'text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  {opt.label}
                 </button>
               ))}
             </div>

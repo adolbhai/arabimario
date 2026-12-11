@@ -51,19 +51,19 @@ export function AboutModal({ onClose }: AboutModalProps) {
           </p>
 
           <div>
-            <h3 className="font-display font-bold text-base text-white mb-2">PC Keyboard Controls</h3>
-            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+            <h3 className="font-display font-bold text-base text-white mb-2">PC &amp; Mobile Landscape Controls</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
               <div>
-                <p className="font-semibold text-amber-300 mb-1">Movement & Jump</p>
-                <p>A / Left Arrow: Move Left</p>
-                <p>D / Right Arrow: Move Right</p>
+                <p className="font-semibold text-amber-300 mb-1">PC Keyboard</p>
+                <p>A / D or Left / Right Arrow: Move</p>
                 <p>Space / W / Up Arrow: Jump (hold for higher jump)</p>
+                <p>Esc / P: Pause · R: Restart · M: Mute</p>
               </div>
               <div>
-                <p className="font-semibold text-sky-300 mb-1">Shortcuts</p>
-                <p>Esc or P: Pause Game</p>
-                <p>R: Restart Level</p>
-                <p>M: Mute / Unmute Audio</p>
+                <p className="font-semibold text-sky-300 mb-1">Mobile Landscape Touch</p>
+                <p>Left / Right Buttons: Move (Bottom-Left)</p>
+                <p>Jump Button: Jump (Bottom-Right)</p>
+                <p>Top-Right Icons: Mute, Restart &amp; Pause</p>
               </div>
             </div>
           </div>

@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   musicVolume: 0.45,
   sfxVolume: 0.75,
   quality: 'auto',
+  touchControls: 'auto',
 };
 
 function loadSettings(): GameSettings {
@@ -35,6 +36,12 @@ function loadSettings(): GameSettings {
         parsed.quality === 'low'
           ? parsed.quality
           : DEFAULT_SETTINGS.quality,
+      touchControls:
+        parsed.touchControls === 'auto' ||
+        parsed.touchControls === 'on' ||
+        parsed.touchControls === 'off'
+          ? parsed.touchControls
+          : DEFAULT_SETTINGS.touchControls,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -59,6 +66,9 @@ export default function App() {
   const [saveData, setSaveData] = useState<SaveData>(() => loadSaveData());
   const [activeModal, setActiveModal] = useState<'none' | 'levels' | 'settings' | 'about'>('none');
   const [muted, setMuted] = useState(false);
+  const [isTouchViewport, setIsTouchViewport] = useState(false);
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
+  const [portraitTipDismissed, setPortraitTipDismissed] = useState(false);
 
   const [hud, setHud] = useState<HudSnapshot>(() => ({
     screen: 'title',
@@ -82,6 +92,24 @@ export default function App() {
   const hudRef = useRef(hud);
   hudRef.current = hud;
 
+
+  // Detect touch/mobile viewport (including mobile landscape) & portrait orientation
+  useEffect(() => {
+    const check = () => {
+      const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setIsTouchViewport(hasTouch || w < 960 || h < 540);
+      setIsPortraitMobile(h > w && w < 768);
+    };
+    check();
+    window.addEventListener('resize', check);
+    window.addEventListener('orientationchange', check);
+    return () => {
+      window.removeEventListener('resize', check);
+      window.removeEventListener('orientationchange', check);
+    };
+  }, []);
 
   // Sync document.body.dataset.state as required by game state machine
   useEffect(() => {
@@ -132,8 +160,18 @@ export default function App() {
     (document.activeElement as HTMLElement | null)?.blur?.();
     setActiveModal('none');
     document.body.dataset.state = 'playing';
+    try {
+      const orient = screen.orientation as ScreenOrientation & {
+        lock?: (o: string) => Promise<void>;
+      };
+      if (isTouchViewport && orient?.lock) {
+        void orient.lock('landscape').catch(() => {});
+      }
+    } catch {
+      // ignore orientation lock rejections in non-fullscreen browsers
+    }
     eng.setScreenState('playing', levelIndex);
-  }, []);
+  }, [isTouchViewport]);
 
   const startRef = useRef(startPlay);
   startRef.current = startPlay;
@@ -215,6 +253,9 @@ export default function App() {
     []
   );
 
+  const showTouchControls =
+    settings.touchControls === 'on' || (settings.touchControls === 'auto' && isTouchViewport);
+
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950">
       {/* Isolated WebGL Canvas Container */}
@@ -223,6 +264,21 @@ export default function App() {
         data-testid="game-canvas-container"
         className="absolute inset-0 w-full h-full"
       />
+
+      {/* Non-blocking Mobile Portrait Tip */}
+      {isPortraitMobile && !portraitTipDismissed && (
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 bg-slate-900/95 border border-amber-400/60 text-amber-100 text-xs font-medium px-3.5 py-2 rounded-xl shadow-xl pointer-events-auto max-w-[90vw]">
+          <span>Rotate phone to Landscape for the best view</span>
+          <button
+            type="button"
+            aria-label="Dismiss rotate suggestion"
+            onClick={() => setPortraitTipDismissed(true)}
+            className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-[11px] cursor-pointer"
+          >
+            OK
+          </button>
+        </div>
+      )}
 
       {/* Main Menu Screen */}
       {hud.screen === 'title' && activeModal === 'none' && (
@@ -233,6 +289,7 @@ export default function App() {
           onOpenAbout={() => setActiveModal('about')}
           totalStars={totalGemsEarned}
           maxStars={maxTotalGems}
+          showTouchHint={showTouchControls}
         />
       )}
 
@@ -241,9 +298,11 @@ export default function App() {
         <GameHud
           hud={hud}
           muted={muted}
+          showTouchControls={showTouchControls}
           onToggleMute={handleToggleMute}
           onPause={() => handleSetScreen('paused')}
           onRestart={() => engineRef.current?.restartCurrentLevel()}
+          onTouchInput={(btn, pressed) => engineRef.current?.setTouchButton(btn, pressed)}
         />
       )}
 
