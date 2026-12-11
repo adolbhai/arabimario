@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SoundEngine } from './audio';
 import { buildCustomCharacterRig, CharacterAnimState, CharacterRig, updateCharacterAnimation } from './characterModel';
+import { getSkyPalette } from './envShaders';
 import { LEVELS } from './levels';
 import { createPhysicsState, PhysicsState, stepPhysics } from './physics';
 import { createContactShadowTexture } from './textures';
@@ -128,7 +129,7 @@ export class GameEngine {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(48, w / h, 0.2, 180);
+    this.camera = new THREE.PerspectiveCamera(48, w / h, 0.2, 260);
     this.camera.position.set(3, 3.6, 13.5);
 
     // Studio environment reflection map
@@ -259,34 +260,60 @@ export class GameEngine {
     }
 
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    this.worldRefs = buildWorldScene(this.level, maxAniso, this.contactShadowTex);
+    const fogDensity = this.level.theme === 'lava' ? 0.0065 : this.level.theme === 'forest' ? 0.0055 : 0.0042;
+    const skyPal = getSkyPalette(this.level.theme);
+    this.worldRefs = buildWorldScene(this.level, maxAniso, this.contactShadowTex, fogDensity);
     this.scene.add(this.worldRefs.group);
 
-    // Sky & Fog color matched to world theme
-    const skyBg = new THREE.Color(this.level.skyBottom);
-    this.scene.background = skyBg;
-    this.scene.fog = new THREE.FogExp2(this.level.fogColor, this.level.theme === 'lava' ? 0.015 : 0.011);
+    // Sky & Fog color matched seamlessly to atmospheric horizon
+    this.scene.background = skyPal.horizon.clone();
+    this.scene.fog = new THREE.FogExp2(skyPal.horizon.getHex(), fogDensity);
 
     if (this.level.theme === 'lava') {
       this.hemiLight.color.setHex(0xfb923c);
       this.hemiLight.groundColor.setHex(0x450a0a);
-      this.keyLight.color.setHex(0xffedd5);
+      this.hemiLight.intensity = 0.85;
+      this.keyLight.color.setHex(0xffd8b0);
+      this.keyLight.intensity = 2.0;
+      this.rimLight.color.setHex(0xf97316);
+      this.rimLight.intensity = 0.9;
     } else if (this.level.theme === 'snow') {
-      this.hemiLight.color.setHex(0xe0f2fe);
+      this.hemiLight.color.setHex(0xdbeafe);
       this.hemiLight.groundColor.setHex(0x475569);
-      this.keyLight.color.setHex(0xffffff);
+      this.hemiLight.intensity = 0.82;
+      this.keyLight.color.setHex(0xf8fafc);
+      this.keyLight.intensity = 1.9;
+      this.rimLight.color.setHex(0x7dd3fc);
+      this.rimLight.intensity = 0.72;
     } else if (this.level.theme === 'desert') {
       this.hemiLight.color.setHex(0xfef3c7);
       this.hemiLight.groundColor.setHex(0x92400e);
-      this.keyLight.color.setHex(0xfff7ed);
+      this.hemiLight.intensity = 0.8;
+      this.keyLight.color.setHex(0xfff3d1);
+      this.keyLight.intensity = 2.15;
+      this.rimLight.color.setHex(0xfbbf24);
+      this.rimLight.intensity = 0.65;
+    } else if (this.level.theme === 'forest') {
+      this.hemiLight.color.setHex(0xa7f3d0);
+      this.hemiLight.groundColor.setHex(0x14532d);
+      this.hemiLight.intensity = 0.78;
+      this.keyLight.color.setHex(0xfff7d6);
+      this.keyLight.intensity = 1.85;
+      this.rimLight.color.setHex(0x5eead4);
+      this.rimLight.intensity = 0.7;
     } else {
       this.hemiLight.color.setHex(0xbae6fd);
       this.hemiLight.groundColor.setHex(0x3f6212);
+      this.hemiLight.intensity = 0.8;
       this.keyLight.color.setHex(0xfffbeb);
+      this.keyLight.intensity = 1.95;
+      this.rimLight.color.setHex(0x93c5fd);
+      this.rimLight.intensity = 0.68;
     }
 
     this.camX = this.physics.x + 2.5;
-    this.camY = this.physics.y + 2.2;
+    this.camY = this.physics.y + 3.0;
+    this.worldRefs.skyDome.position.set(this.camX, 0, 0);
     this.rig.root.position.set(this.physics.x, this.physics.y, 0);
     this.sound.setTheme(this.level.theme);
     this.emitHud();
@@ -609,17 +636,17 @@ export class GameEngine {
     const isPortrait = this.camera.aspect < 0.85;
     const lookAheadX = this.physics.facing * (isPortrait ? 0.55 : 2.1);
     const targetCamX = Math.max(isPortrait ? 2.6 : 1.5, this.physics.x + lookAheadX);
-    const targetCamY = Math.max(2.4, this.physics.y + 2.4);
+    const targetCamY = Math.max(3.0, this.physics.y + 3.05);
     this.camX = THREE.MathUtils.damp(this.camX, targetCamX, 6.5, dt);
     this.camY = THREE.MathUtils.damp(this.camY, targetCamY, 5.2, dt);
 
     const shakeAmt = this.trauma * this.trauma * 0.35;
     const shakeX = (Math.random() - 0.5) * shakeAmt;
     const shakeY = (Math.random() - 0.5) * shakeAmt;
-    const camZ = isPortrait ? 16.5 : 13.8;
+    const camZ = isPortrait ? 16.5 : 13.4;
 
     this.camera.position.set(this.camX + shakeX, this.camY + shakeY, camZ);
-    this.camera.lookAt(this.camX + (isPortrait ? 0.1 : 0.4), this.camY - 0.7, 0);
+    this.camera.lookAt(this.camX + (isPortrait ? 0.1 : 0.4), this.camY - 1.15, 0);
 
     // Move keyLight shadow frustum along with player so shadows stay crisp across whole level
     this.keyLight.position.set(this.camX + 10, 18, 12);
@@ -714,11 +741,21 @@ export class GameEngine {
       }
     }
 
-    // Drift clouds & wave goal flag
+    // Drift clouds, animate sky dome, basin waves/lava, weather particles, torches & goal flag
+    this.worldRefs.skyDome.position.set(this.camera.position.x, 0, 0);
+    this.worldRefs.skyUniforms.uTime.value = t;
+    this.worldRefs.basinUniforms.uTime.value = t;
+    this.worldRefs.atmosphericParticles.update(dt, t, this.camera.position.x);
+
     for (let i = 0; i < this.worldRefs.clouds.length; i++) {
       const c = this.worldRefs.clouds[i];
       c.position.x -= dt * 0.28;
       if (c.position.x < -14) c.position.x = this.level.length + 18;
+    }
+    for (let i = 0; i < this.worldRefs.torchFlames.length; i++) {
+      const f = this.worldRefs.torchFlames[i];
+      const flicker = 0.88 + Math.sin(t * 14 + i * 2.1) * 0.16;
+      f.scale.set(1, flicker, 1);
     }
     this.worldRefs.goalFlag.rotation.y = Math.sin(t * 3.5) * 0.18;
   }
