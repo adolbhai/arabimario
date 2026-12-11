@@ -16,14 +16,26 @@ const DEFAULT_SETTINGS: GameSettings = {
   musicVolume: 0.45,
   sfxVolume: 0.75,
   quality: 'auto',
-  touchControls: 'auto',
 };
 
 function loadSettings(): GameSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) as Partial<GameSettings>;
+    return {
+      musicVolume:
+        typeof parsed.musicVolume === 'number' ? parsed.musicVolume : DEFAULT_SETTINGS.musicVolume,
+      sfxVolume:
+        typeof parsed.sfxVolume === 'number' ? parsed.sfxVolume : DEFAULT_SETTINGS.sfxVolume,
+      quality:
+        parsed.quality === 'auto' ||
+        parsed.quality === 'high' ||
+        parsed.quality === 'medium' ||
+        parsed.quality === 'low'
+          ? parsed.quality
+          : DEFAULT_SETTINGS.quality,
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -47,7 +59,6 @@ export default function App() {
   const [saveData, setSaveData] = useState<SaveData>(() => loadSaveData());
   const [activeModal, setActiveModal] = useState<'none' | 'levels' | 'settings' | 'about'>('none');
   const [muted, setMuted] = useState(false);
-  const [isTouchViewport, setIsTouchViewport] = useState(false);
 
   const [hud, setHud] = useState<HudSnapshot>(() => ({
     screen: 'title',
@@ -71,16 +82,6 @@ export default function App() {
   const hudRef = useRef(hud);
   hudRef.current = hud;
 
-  // Detect touch device or narrow mobile viewport for 'auto' touch controls
-  useEffect(() => {
-    const check = () => {
-      const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      setIsTouchViewport(hasTouch || window.innerWidth < 900);
-    };
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
 
   // Sync document.body.dataset.state as required by game state machine
   useEffect(() => {
@@ -214,9 +215,6 @@ export default function App() {
     []
   );
 
-  const showTouchControls =
-    settings.touchControls === 'on' || (settings.touchControls === 'auto' && isTouchViewport);
-
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950">
       {/* Isolated WebGL Canvas Container */}
@@ -243,11 +241,9 @@ export default function App() {
         <GameHud
           hud={hud}
           muted={muted}
-          showTouchControls={showTouchControls}
           onToggleMute={handleToggleMute}
           onPause={() => handleSetScreen('paused')}
           onRestart={() => engineRef.current?.restartCurrentLevel()}
-          onTouchInput={(btn, pressed) => engineRef.current?.setTouchButton(btn, pressed)}
         />
       )}
 

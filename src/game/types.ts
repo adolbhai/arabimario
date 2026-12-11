@@ -3,13 +3,11 @@ export type WorldTheme = 'grass' | 'forest' | 'desert' | 'snow' | 'lava';
 export type GameScreenState = 'title' | 'playing' | 'paused' | 'victory' | 'gameover';
 
 export type GraphicsQuality = 'auto' | 'low' | 'medium' | 'high';
-export type TouchControlsMode = 'auto' | 'on' | 'off';
 
 export interface GameSettings {
   musicVolume: number; // 0..1
   sfxVolume: number; // 0..1
   quality: GraphicsQuality;
-  touchControls: TouchControlsMode;
 }
 
 export interface LevelProgress {

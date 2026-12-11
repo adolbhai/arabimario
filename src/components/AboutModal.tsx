@@ -45,25 +45,25 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
         <div className="p-6 overflow-y-auto flex flex-col gap-5 text-sm text-slate-300">
           <p className="leading-relaxed">
-            Guide our custom 3D hero across five vibrant fantasy worlds—Verdant Meadows, Whispering Woods,
+            Guide your character across five realistic 3D worlds—Verdant Meadows, Whispering Woods,
             Sunstone Dunes, Frostpeak Ridge, and Ember Caldera. Stomp enemies from above, bump mystery blocks,
             activate mid-level checkpoints, and track down all three hidden Star Gems in every world.
           </p>
 
           <div>
-            <h3 className="font-display font-bold text-base text-white mb-2">Controls</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+            <h3 className="font-display font-bold text-base text-white mb-2">PC Keyboard Controls</h3>
+            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
               <div>
-                <p className="font-semibold text-amber-300 mb-1">Keyboard (PC)</p>
+                <p className="font-semibold text-amber-300 mb-1">Movement & Jump</p>
                 <p>A / Left Arrow: Move Left</p>
                 <p>D / Right Arrow: Move Right</p>
-                <p>Space / W / Up Arrow: Jump</p>
-                <p>Esc or P: Pause · R: Restart · M: Mute</p>
+                <p>Space / W / Up Arrow: Jump (hold for higher jump)</p>
               </div>
               <div>
-                <p className="font-semibold text-sky-300 mb-1">Touch (Mobile / Tablet)</p>
-                <p>Bottom-Left Buttons: Run Left / Right</p>
-                <p>Bottom-Right Button: Jump (hold for higher jump)</p>
+                <p className="font-semibold text-sky-300 mb-1">Shortcuts</p>
+                <p>Esc or P: Pause Game</p>
+                <p>R: Restart Level</p>
+                <p>M: Mute / Unmute Audio</p>
               </div>
             </div>
           </div>

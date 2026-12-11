@@ -1,5 +1,5 @@
 import { Trash2, Volume2, X } from 'lucide-react';
-import { GameSettings, GraphicsQuality, TouchControlsMode } from '../game/types';
+import { GameSettings, GraphicsQuality } from '../game/types';
 
 interface SettingsModalProps {
   settings: GameSettings;
@@ -71,7 +71,7 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
 
           {/* Graphics Quality */}
           <div>
-            <p className="text-sm font-semibold text-slate-200 mb-2">Graphics Quality</p>
+            <p className="text-sm font-semibold text-slate-200 mb-2">Graphics Quality (PC)</p>
             <div className="grid grid-cols-4 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
               {(['auto', 'low', 'medium', 'high'] as GraphicsQuality[]).map((q) => (
                 <button
@@ -85,33 +85,6 @@ export function SettingsModal({ settings, onChange, onResetProgress, onClose }: 
                   }`}
                 >
                   {q}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Touch Controls Mode */}
-          <div>
-            <p className="text-sm font-semibold text-slate-200 mb-2">On-Screen Touch Controls</p>
-            <div className="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-              {(
-                [
-                  { id: 'auto', label: 'Auto' },
-                  { id: 'on', label: 'Always On' },
-                  { id: 'off', label: 'Off' },
-                ] as { id: TouchControlsMode; label: string }[]
-              ).map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => onChange({ ...settings, touchControls: mode.id })}
-                  className={`py-2 px-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                    settings.touchControls === mode.id
-                      ? 'bg-sky-400 text-slate-950'
-                      : 'text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  {mode.label}
                 </button>
               ))}
             </div>
